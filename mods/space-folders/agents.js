@@ -1,8 +1,22 @@
 import { div, image, svg } from "gpui-kit";
-import { h_flex } from "gpui-base";
+import { h_flex, v_flex } from "gpui-base";
 import * as fs from "fs/promises";
-import { agents, terminals, panes, focused, spaces, hc, run, shared, setShared, setAgentOrder, window, layoutOptions, appHome } from "herdr";
+import { agents, terminals, panes, focused, spaces, hc, run, shared, setShared, setAgentOrder, window, layoutOptions, appHome, home } from "herdr";
 import { ROW, MOD, FILLS, agentShown } from "./folders.js";
+
+// Fork: the folder an agent works in, under its name: home as "~", and a long path kept to its
+// last folders ("…/be-apps/server2"), as many as fit PATH_MAX characters.
+const PATH_MAX = 34;
+function shortPath(p) {
+  if (!p) return null;
+  const h = home();
+  let s = (h && (p === h || p.startsWith(h + "/")) ? "~" + p.slice(h.length) : p).replace(/\/+$/, "") || "/";
+  if (s.length <= PATH_MAX) return s;
+  const parts = s.split("/");
+  let out = parts.pop();
+  while (parts.length && parts[parts.length - 1].length + out.length + 3 <= PATH_MAX) out = `${parts.pop()}/${out}`;
+  return `…/${out}`;
+}
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -244,7 +258,8 @@ export class AgentList {
     const full = byPriority || a.pinned;
     const title = full ? a.space_name || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
     const helperStatus = members.reduce((top, kid) => urgency(kid.status) > urgency(top) ? kid.status : top, null);
-    return h_flex().id(`agent-${a.address}`).h(ROW).px(8).gap(7).rounded(7).flex_none().items_center()
+    const where = shortPath(panes().find(p => p.pane === a.pane)?.cwd);
+    return h_flex().id(`agent-${a.address}`).h(where ? ROW + 13 : ROW).px(8).gap(7).rounded(7).flex_none().items_center()
       .when(a.focused, el => el.bg(t.selected))
       .hover(s => s.bg(t.hover)).cursor_pointer()
       .tooltip([a.space_name, detail, machine].filter(Boolean).join(" · "))
@@ -256,9 +271,12 @@ export class AgentList {
       .on_click(() => run("pane.focus", { pane: a.pane }))
       .when(Boolean(pic), el => el.child(div().id(`agent-icon-${a.address}`).flex_none().child(pic)
         .when(members.length > 0 && !forced, icon => icon.on_click(toggle))))
-      .child(h_flex().flex_1().min_w(0).items_center().gap(5)
-        .child(div().min_w(0).max_w(full && detail ? 112 : 200).truncate().text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground).child(title))
-        .when(full && Boolean(detail), el => el.child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(`· ${detail}`))))
+      .child(v_flex().flex_1().min_w(0)
+        .child(h_flex().min_w(0).items_center().gap(5)
+          .child(div().min_w(0).max_w(full && detail ? 112 : 200).truncate().text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground).child(title))
+          .when(full && Boolean(detail), el => el.child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(`· ${detail}`))))
+        // Fork: the folder it works in, a smaller dim line under its name.
+        .when(Boolean(where), el => el.child(div().min_w(0).truncate().text_size(11).text_color(t.dim).child(where))))
       .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
       .when(members.length > 0, el => el.child(h_flex().id(`helper-fold-${a.address}`).gap(2).flex_none().items_center()
         .text_size(11.5).text_color(folded ? t[helperStatus] ?? t.dim : t.dim)

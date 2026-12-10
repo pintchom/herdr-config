@@ -1,0 +1,42 @@
+--- mods/chat/timeline.js.orig	2026-12-09 17:16:12
++++ mods/chat/timeline.js	2026-12-09 17:16:50
+@@ -112,6 +112,7 @@
+     this.laid = { items, offs };
+     const rows = [];
+     let place;
++    let split = null; // scrolled up: where the rows above the viewport end (layout px), see below
+     if (this.sticky || total <= this.viewH) {
+       let used = 0;
+       let i = items.length - 1;
+@@ -126,6 +127,15 @@
+       const first = i < items.length ? offs[i] : 0;
+       while (i < items.length && offs[i] < this.top + this.viewH + OVERSCAN) rows.push(i++);
+       place = (e) => e.top(first - this.top);
++      // Local fix (not upstream yet): rows that start above the viewport go in a stack of
++      // their own, its bottom pinned where the first row below them starts. A row there
++      // measured taller than its estimate (an answer: 120 px guessed, 300-600 real) then grows
++      // upward, off screen, in the frame it's measured, instead of pushing every row on
++      // screen down for that frame; the measure keeps the view still from the next frame
++      // on (top += h - was), as before. In one stack, scrolling up through rows not
++      // measured yet made the transcript jump down and back by that much, again and again.
++      const k = rows.findIndex((r) => offs[r] >= this.top);
++      split = k < 0 ? total : offs[rows[k]];
+     }
+     this.offsets = new Map(rows.map((i) => [items[i].id, offs[i]]));
+     this.shown = rows.map((i) => items[i].id);
+@@ -160,7 +170,14 @@
+         this.scrollBy(e.delta.y / this.scale()); // window pt: the content follows the finger
+         if (before[0] !== this.top || before[1] !== this.sticky) cx.notify();
+       })
+-      .child(place(v_flex().absolute().left(0).right(0)).children(rows.map((i) => measured(items[i]))))
++      .children(split === null
++        ? [place(v_flex().absolute().left(0).right(0)).children(rows.map((i) => measured(items[i])))]
++        : [
++          v_flex().absolute().left(0).right(0).bottom(this.viewH - (split - this.top))
++            .children(rows.filter((r) => offs[r] < this.top).map((i) => measured(items[i]))),
++          v_flex().absolute().left(0).right(0).top(split - this.top)
++            .children(rows.filter((r) => offs[r] >= this.top).map((i) => measured(items[i]))),
++        ])
+       .when(!this.sticky && total > this.viewH && Boolean(thumb), (e) => {
+         const h = Math.max(28, (this.viewH * this.viewH) / total);
+         const y = ((this.viewH - h) * this.top) / Math.max(1, total - this.viewH);

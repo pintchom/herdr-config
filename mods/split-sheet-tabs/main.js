@@ -1,6 +1,6 @@
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, focused, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, nextCommand, notify } from "herdr";
+import { spaces, panes, focused, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings, nextCommand, notify, appHome, readTextFile, writeTextFile } from "herdr";
 // Tab split (github.com/pastaghost/herdr-tab-split), ported onto a clone of sheet-tabs: key
 // commands, the tab menu from split-menu, and dropping a dragged pane header on the bar.
 import { runEngine, nextTab, hasModPane, shownSpace, paneDrag, endPaneDrag, dropPaneInBar } from "./engine.js";
@@ -79,20 +79,27 @@ export default class Tabs extends View {
   }
 
   // A new pane on that side of the focused one, of the same kind: a terminal beside a terminal, a
-  // chat with the same agent beside a herdr-chat chat (chat.js). Herdr only splits right or down;
-  // left and up split, wait for the new pane to show up, then trade places with the pane it came
-  // from and give it the focus.
-  async splitTo(side, cx) {
+  // chat with the same agent beside a herdr-chat chat (chat.js). `terminal`: a terminal whatever
+  // the focused pane is, in a chat's folder beside a chat. Herdr only splits right or down; left
+  // and up split, wait for the new pane to show up, then trade places with the pane it came from
+  // and give it the focus.
+  async splitTo(side, cx, terminal = false) {
     const from = focused();
     if (!from?.pane) return;
-    const chat = await chatIn(from.pane);
+    const inChat = await chatIn(from.pane);
+    const chat = terminal ? null : inChat;
     const space = spaces().find(s => s.id === from.space);
     if (chat && space?.machine) return notify({ title: "New chat", body: `This space is on ${space.machine}: chats run on this computer only.`, level: "warning" });
     const before = new Set(panes().filter(p => p.tab === from.tab).map(p => p.pane));
     const back = side === "left" || side === "up";
     const hidden = chat && back ? await hiddenIn(from.tab) : 0;
-    run("pane.split", { direction: side === "left" || side === "right" ? "right" : "down", pane: from.pane,
-      ...(chat ? { mod: "chat", props: newChat(chat.provider, chat.cwd || space?.folder) } : {}) });
+    const direction = side === "left" || side === "right" ? "right" : "down";
+    const folder = inChat?.cwd || space?.folder;
+    if (chat) run("pane.split", { direction, pane: from.pane, mod: "chat", props: newChat(chat.provider, folder) });
+    // A terminal beside a chat starts in the chat's folder (pane.split takes no folder;
+    // terminal.open splits the focused pane, which from.pane is).
+    else if (inChat) run("terminal.open", { place: direction, ...(folder ? { folder } : {}) });
+    else run("pane.split", { direction, pane: from.pane });
     if (!back) return;
     for (let i = 0; i < 40; i++) {
       // A chat brings a hidden host terminal along: the new pane is the chat itself.
@@ -132,13 +139,31 @@ export default class Tabs extends View {
     run("pane.split", { direction: "right", pane: f.pane, mod: "chat", props: newChat("pi", cwd) });
   }
 
+  // The terminals' text size, a step up or down (cmd-= / cmd--), or back to Herdr's (cmd-0):
+  // `font_size` in settings.json, which Herdr applies live. The sidebar, tabs and chats keep
+  // theirs (the whole app's zoom is on cmd-alt-= / cmd-alt--). Written only if the file is still
+  // what was read, so a change from Settings meanwhile isn't overwritten.
+  async fontSize(step) {
+    const path = `${appHome()}/settings.json`;
+    for (let tries = 0; tries < 3; tries++) {
+      const text = await readTextFile(path);
+      let s;
+      try { s = text ? JSON.parse(text) : {}; } catch { return notify({ title: "Text size", body: "settings.json isn't valid JSON: not changed.", level: "error" }); }
+      const now = Number(settings()?.font_size) || 14;
+      if (step === 0) delete s.font_size;
+      else s.font_size = Math.max(8, Math.min(32, Math.round(now) + step));
+      try { await writeTextFile(path, JSON.stringify(s, null, 2) + "\n", text); return; } catch { /* changed meanwhile: read again */ }
+    }
+  }
+
   async command(c, cx) {
+    if (c === "font-bigger" || c === "font-smaller" || c === "font-reset") return this.fontSize(c === "font-bigger" ? 1 : c === "font-smaller" ? -1 : 0);
     const join = /^join-(left|right|up|down)$/.exec(c);
-    const split = /^split-(left|right|up|down)$/.exec(c);
+    const split = /^(split|term)-(left|right|up|down)$/.exec(c);
     if (c === "chat-right") {
       await this.chatRight();
     } else if (split) {
-      await this.splitTo(split[1], cx);
+      await this.splitTo(split[2], cx, split[1] === "term");
     } else if (join) {
       const next = nextTab();
       if (!next || shownSpace()?.machine) return;
