@@ -34,7 +34,7 @@ files (shipped mods and layouts, window state, caches) stay out.
    ```sh
    cd ~/.config/herdr-app
    git init
-   git remote add origin git@github.com:pintchom/herdr-config.git
+   git remote add origin https://github.com/pintchom/herdr-config.git
    git fetch origin
    git checkout -f -B main origin/main
    ```
