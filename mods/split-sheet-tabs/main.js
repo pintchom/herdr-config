@@ -4,6 +4,7 @@ import { spaces, panes, focused, checking, run, openOverlay, closeOverlay, props
 // Tab split (github.com/pastaghost/herdr-tab-split), ported onto a clone of sheet-tabs: key
 // commands, the tab menu from split-menu, and dropping a dragged pane header on the bar.
 import { runEngine, nextTab, hasModPane, shownSpace, paneDrag, endPaneDrag, dropPaneInBar } from "./engine.js";
+import { newChat, chatIn, hiddenIn, comesFirst } from "./chat.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
 
@@ -77,17 +78,42 @@ export default class Tabs extends View {
     });
   }
 
-  // Herdr only splits right or down. Left and up: split, wait for the new pane to show up,
-  // then trade places with the pane it came from and give it the focus.
+  // A new pane on that side of the focused one, of the same kind: a terminal beside a terminal, a
+  // chat with the same agent beside a herdr-chat chat (chat.js). Herdr only splits right or down;
+  // left and up split, wait for the new pane to show up, then trade places with the pane it came
+  // from and give it the focus.
   async splitTo(side, cx) {
     const from = focused();
     if (!from?.pane) return;
+    const chat = await chatIn(from.pane);
+    const space = spaces().find(s => s.id === from.space);
+    if (chat && space?.machine) return notify({ title: "New chat", body: `This space is on ${space.machine}: chats run on this computer only.`, level: "warning" });
     const before = new Set(panes().filter(p => p.tab === from.tab).map(p => p.pane));
-    run("pane.split", { direction: side === "left" ? "right" : "down", pane: from.pane });
+    const back = side === "left" || side === "up";
+    const hidden = chat && back ? await hiddenIn(from.tab) : 0;
+    run("pane.split", { direction: side === "left" || side === "right" ? "right" : "down", pane: from.pane,
+      ...(chat ? { mod: "chat", props: newChat(chat.provider, chat.cwd || space?.folder) } : {}) });
+    if (!back) return;
     for (let i = 0; i < 40; i++) {
-      const fresh = panes().find(p => p.tab === from.tab && !before.has(p.pane));
+      // A chat brings a hidden host terminal along: the new pane is the chat itself.
+      const fresh = panes().find(p => p.tab === from.tab && !before.has(p.pane) && (!chat || p.mod === "chat"));
       if (fresh) {
-        run("pane.swap", { pane: fresh.pane, target: from.pane });
+        if (!chat) {
+          run("pane.swap", { pane: fresh.pane, target: from.pane });
+          run("pane.focus", { pane: fresh.pane });
+          return;
+        }
+        // A chat: herdr-chat hides its host by writing the layout document, and a swap made
+        // before the app has taken that write in is thrown away ("Layout changed elsewhere").
+        // Wait (up to 3s) for the host to be hidden, then swap until the document shows the new
+        // chat first, a few tries at most.
+        for (let j = 0; j < 30 && (await hiddenIn(from.tab)) <= hidden; j++) await cx.sleep(100);
+        for (let tries = 0; tries < 4; tries++) {
+          // Long enough for the app to write a swap into the document, so a check doesn't undo it.
+          await cx.sleep(700);
+          if (await comesFirst(from.tab, fresh.pane, from.pane)) break;
+          run("pane.swap", { pane: fresh.pane, target: from.pane });
+        }
         run("pane.focus", { pane: fresh.pane });
         return;
       }
@@ -95,10 +121,23 @@ export default class Tabs extends View {
     }
   }
 
+  // A pi chat as a split right of the focused pane, in its folder (cmd-shift-i), whatever the
+  // focused pane is.
+  async chatRight() {
+    const f = focused();
+    if (!f?.pane) return;
+    const space = spaces().find(s => s.id === f.space);
+    if (space?.machine) return notify({ title: "New chat", body: `This space is on ${space.machine}: chats run on this computer only.`, level: "warning" });
+    const cwd = f.cwd || (await chatIn(f.pane))?.cwd || space?.folder;
+    run("pane.split", { direction: "right", pane: f.pane, mod: "chat", props: newChat("pi", cwd) });
+  }
+
   async command(c, cx) {
     const join = /^join-(left|right|up|down)$/.exec(c);
-    const split = /^split-(left|up)$/.exec(c);
-    if (split) {
+    const split = /^split-(left|right|up|down)$/.exec(c);
+    if (c === "chat-right") {
+      await this.chatRight();
+    } else if (split) {
       await this.splitTo(split[1], cx);
     } else if (join) {
       const next = nextTab();

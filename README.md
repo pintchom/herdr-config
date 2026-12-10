@@ -13,9 +13,11 @@ files (shipped mods and layouts, window state, caches) stay out.
   - tab-split's tab bar and pane headers
   - a quick-actions launcher at the end of the tab bar
   - herdr-chat's terminal menu
+  - a faint grey outline (the theme's `border` color) on the focused pane
 - `keys.json`: Herdr's keys plus:
   - `cmd+w` closes the pane, `cmd+shift+w` closes the tab
-  - `cmd+shift+arrow` opens a terminal on that side
+  - `cmd+shift+arrow` opens a pane on that side, the same kind as the focused one (a terminal, or a herdr-chat chat with the same agent)
+  - `cmd+shift+i` opens a pi chat to the right
   - `ctrl+cmd+arrow` / `ctrl+cmd+t` / `ctrl+cmd+o` join, tile and pull out tabs (tab-split)
   - `alt+q` opens quick actions, `cmd+i` opens a new chat
   - `cmd+shift+t` makes a folder inside the current one (in `main-folders`)
@@ -23,7 +25,7 @@ files (shipped mods and layouts, window state, caches) stay out.
   - `space-folders`: [jankeesvw/herdr-space-folders](https://github.com/jankeesvw/herdr-space-folders), forked to add nested folders
   - `quick-actions`: from [stefanoginella/herdr-powertools](https://github.com/stefanoginella/herdr-powertools)
   - `tab-split`: [pastaghost/herdr-tab-split](https://github.com/pastaghost/herdr-tab-split), its engine and tile dialog
-  - `split-sheet-tabs`, `split-sheet-pane`, `split-menu`: clones of Herdr's `sheet-tabs`, `sheet-pane` and `menu` with tab-split's changes added. tab-split ships older copies of these.
+  - `split-sheet-tabs`, `split-sheet-pane`, `split-menu`: clones of Herdr's `sheet-tabs`, `sheet-pane` and `menu` with tab-split's changes added. tab-split ships older copies of these. `split-sheet-tabs` also runs the `cmd+shift+arrow` and `cmd+shift+i` splits (`chat.js` handles herdr-chat's chats).
 - `forks/space-folders/`: the upstream mod we forked (`upstream/`, commit in `UPSTREAM_COMMIT`) and our changes (`nested-folders.patch`). To take a new upstream version, apply the patch to it.
 
 ## New machine

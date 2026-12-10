@@ -66,10 +66,11 @@
     "ctrl-cmd-down": "split-sheet-tabs.join-down",
     "ctrl-cmd-o": "split-sheet-tabs.ungroup",
     "ctrl-cmd-t": "split-sheet-tabs.tile",
-    "cmd-shift-right": "pane.split:right",
-    "cmd-shift-down": "pane.split:down",
+    "cmd-shift-right": "split-sheet-tabs.split-right",
+    "cmd-shift-down": "split-sheet-tabs.split-down",
     "cmd-shift-left": "split-sheet-tabs.split-left",
-    "cmd-shift-up": "split-sheet-tabs.split-up"
+    "cmd-shift-up": "split-sheet-tabs.split-up",
+    "cmd-shift-i": "split-sheet-tabs.chat-right"
   },
   "terminal": {
     "cmd-f": "terminal.search",
