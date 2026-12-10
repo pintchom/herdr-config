@@ -4,6 +4,48 @@ My [Herdr](https://herdr.dev) desktop app setup: keys, settings, layout, themes 
 This repo is `~/.config/herdr-app` itself. `.gitignore` is an allowlist, so Herdr's own
 files (shipped mods and layouts, window state, caches) stay out.
 
+## Screenshots
+
+Taken in a throwaway demo space (`acme-api`, `acme-web`, `dotfiles`).
+
+### The window, dark (Monokai Pro Ristretto)
+
+Sidebar with nested folders (`clients` > `acme`, `personal`); each space shows its agent.
+A terminal and a pi chat side by side; the focused pane gets a faint grey outline.
+
+![Window in dark mode](docs/screenshots/window-dark.png)
+
+### The window, light (Monokai Pro Filter Sun)
+
+Same window. Herdr switches with macOS light and dark mode.
+
+![Window in light mode](docs/screenshots/window-light.png)
+
+### Tab split: tabs tiled into one
+
+`ctrl+cmd+t` with the `server` and `tests` tabs checked: all of them now share the `api` tab.
+
+![Tabs tiled into one tab](docs/screenshots/tiled.png)
+
+### Tab split: the tile picker
+
+![Tile picker](docs/screenshots/tile-picker.png)
+
+### Quick actions (`alt+q`)
+
+Shown with the mod's built-in demo actions.
+
+![Quick actions](docs/screenshots/quick-actions.png)
+
+### New chat (`cmd+i`)
+
+herdr-chat's launcher: pi, Claude Code, or a plain terminal, in a new tab.
+`cmd+shift+i` opens a pi chat as a split instead.
+
+![New chat launcher](docs/screenshots/new-chat.png)
+
+Not pictured: a folder's right-click menu (new folder inside, move into, move to top level).
+
 ## What's here
 
 - `settings.json`: theme follows macOS appearance (`monokai-sun` light, `monokai-ristretto` dark)

@@ -10,6 +10,7 @@
 !/programs.json
 !/AGENTS.local.md
 !/forks/
+!/docs/
 
 # Layouts and themes: only ours. Herdr replaces its shipped ones on every start.
 !/layouts/
