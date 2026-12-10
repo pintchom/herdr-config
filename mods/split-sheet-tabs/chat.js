@@ -3,7 +3,8 @@
 // (its new-chat mod); a chat is its `chat` mod with props { chat, provider, cwd }, so a split
 // with the same mod and props is the same chat, as a pane. Its chats run on this computer only.
 
-import { exec, panes } from "herdr";
+import { panes } from "herdr";
+import { getDoc } from "./doc.js";
 
 // A new chat's props: a fresh id (herdr-chat's are "c-" and 8 hex digits) and the agent.
 export function newChat(provider, cwd) {
@@ -47,15 +48,6 @@ export async function comesFirst(tab, a, b) {
   return i < 0 || j < 0 ? null : i < j;
 }
 
-// The app's layout document ("herdr-app") from herdr-core, over one `hc connect` request.
 async function layoutDoc() {
-  const hello = '{"jsonrpc":"2.0","id":1,"method":"hello","params":{"generation":1}}';
-  const req = '{"jsonrpc":"2.0","id":2,"method":"doc.get","params":{"name":"herdr-app"}}';
-  const r = await exec("/bin/sh", ["-c",
-    `HC=$(command -v hc || echo "$HOME/.local/bin/hc"); { printf '%s\\n' '${hello}'; printf '%s\\n' '${req}'; } | "$HC" connect`]);
-  if (r.code !== 0) return null;
-  for (const line of r.stdout.split("\n")) {
-    try { const m = JSON.parse(line); if (m?.id === 2) return m.result?.value ?? null; } catch {}
-  }
-  return null;
+  try { return (await getDoc()).value; } catch { return null; }
 }

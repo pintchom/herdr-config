@@ -5,6 +5,7 @@ import { spaces, panes, focused, checking, run, openOverlay, closeOverlay, props
 // commands, the tab menu from split-menu, and dropping a dragged pane header on the bar.
 import { runEngine, nextTab, hasModPane, shownSpace, paneDrag, endPaneDrag, dropPaneInBar } from "./engine.js";
 import { newChat, chatIn, hiddenIn, comesFirst } from "./chat.js";
+import { forgetGone, toggleFocused, collapse, expand, collapsedPanes } from "./collapse.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
 
@@ -160,7 +161,15 @@ export default class Tabs extends View {
     if (c === "font-bigger" || c === "font-smaller" || c === "font-reset") return this.fontSize(c === "font-bigger" ? 1 : c === "font-smaller" ? -1 : 0);
     const join = /^join-(left|right|up|down)$/.exec(c);
     const split = /^(split|term)-(left|right|up|down)$/.exec(c);
-    if (c === "chat-right") {
+    if (c === "collapse") {
+      await toggleFocused(ms => cx.sleep(ms));
+      cx.notify();
+    } else if (c === "toggle-pane") {
+      // From a pane header (split-sheet-pane): its pane, collapsed or expanded.
+      const pane = shared("split.request")?.pane;
+      if (pane) await (collapsedPanes()[pane] ? expand : collapse)(pane, ms => cx.sleep(ms));
+      cx.notify();
+    } else if (c === "chat-right") {
       await this.chatRight();
     } else if (split) {
       await this.splitTo(split[2], cx, split[1] === "term");
@@ -455,6 +464,7 @@ export default class Tabs extends View {
         .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
         .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
     };
+    forgetGone();
     const windowIcon = name => svg(`mods/tabs/win-${name}.svg`).size(windows && !compact ? 16 : 14);
     const captionSize = compact ? 20 : windows ? 28 : 22;
     return h_flex().id("sheet-tab-row").relative().size_full().min_w(0).pl(left).pr(right)

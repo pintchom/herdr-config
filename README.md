@@ -60,6 +60,7 @@ Not pictured: a folder's right-click menu (new folder inside, move into, move to
   - `cmd+w` closes the pane, `cmd+shift+w` closes the tab
   - `cmd+shift+arrow` opens a pane on that side, the same kind as the focused one (a terminal, or a herdr-chat chat with the same agent)
   - `cmd+shift+i` opens a pi chat to the right
+  - `cmd+shift+h` collapses the focused pane to a thin strip with a pull tab (also the `−` button in a pane's header); click the tab, or press `cmd+shift+h` again right away, to open it back up
   - `ctrl+cmd+arrow` always opens a terminal on that side (in the chat's folder when next to a chat)
   - `ctrl+cmd+shift+arrow` / `ctrl+cmd+t` / `ctrl+cmd+o` join, tile and pull out tabs (tab-split)
   - `cmd+=` / `cmd+-` / `cmd+0` change the terminal font size (8 to 32); app zoom moved to `cmd+alt+=` / `cmd+alt+-` / `cmd+alt+0`
@@ -69,7 +70,7 @@ Not pictured: a folder's right-click menu (new folder inside, move into, move to
   - `space-folders`: [jankeesvw/herdr-space-folders](https://github.com/jankeesvw/herdr-space-folders), forked to add nested folders and show each agent's folder under its name
   - `quick-actions`: from [stefanoginella/herdr-powertools](https://github.com/stefanoginella/herdr-powertools)
   - `tab-split`: [pastaghost/herdr-tab-split](https://github.com/pastaghost/herdr-tab-split), its engine and tile dialog
-  - `split-sheet-tabs`, `split-sheet-pane`, `split-menu`: clones of Herdr's `sheet-tabs`, `sheet-pane` and `menu` with tab-split's changes added. tab-split ships older copies of these. `split-sheet-tabs` also runs the `cmd+shift+arrow` and `cmd+shift+i` splits (`chat.js` handles herdr-chat's chats).
+  - `split-sheet-tabs`, `split-sheet-pane`, `split-menu`: clones of Herdr's `sheet-tabs`, `sheet-pane` and `menu` with tab-split's changes added. tab-split ships older copies of these. `split-sheet-tabs` also runs the `cmd+shift+arrow` and `cmd+shift+i` splits (`chat.js` handles herdr-chat's chats) and pane collapsing (`collapse.js`; `split-sheet-pane` draws the pull tab).
 - `forks/space-folders/`: the upstream mod we forked (`upstream/`, commit in `UPSTREAM_COMMIT`) and our changes (`nested-folders.patch`). To take a new upstream version, apply the patch to it.
 - `forks/herdr-chat/timeline-scroll.patch`: stops herdr-chat's timeline jumping while you scroll up. `bootstrap.sh` applies it after installing herdr-chat; reapply it after a herdr-chat update with `patch -p0 < forks/herdr-chat/timeline-scroll.patch`.
 

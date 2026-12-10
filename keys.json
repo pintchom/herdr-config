@@ -67,6 +67,7 @@
     "cmd-shift-left": "split-sheet-tabs.split-left",
     "cmd-shift-up": "split-sheet-tabs.split-up",
     "cmd-shift-i": "split-sheet-tabs.chat-right",
+    "cmd-shift-h": "split-sheet-tabs.collapse",
     "ctrl-cmd-shift-right": "split-sheet-tabs.join-right",
     "ctrl-cmd-shift-left": "split-sheet-tabs.join-left",
     "ctrl-cmd-shift-up": "split-sheet-tabs.join-up",
