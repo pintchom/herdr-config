@@ -4,6 +4,14 @@ My [Herdr](https://herdr.dev) desktop app setup: keys, settings, layout, themes 
 This repo is `~/.config/herdr-app` itself. `.gitignore` is an allowlist, so Herdr's own
 files (shipped mods and layouts, window state, caches) stay out.
 
+## Video
+
+[![Watch the one-minute tour](docs/setup-poster.png)](docs/setup.mp4)
+
+Recorded in the same demo spaces. It also shows two mods of mine that live in their own repos:
+herdr-db, a database browser and editor (`cmd+shift+b`), and lola, a git graph (`cmd+alt+g`).
+[docs/video/README.md](docs/video/README.md) says how to record it again.
+
 ## Screenshots
 
 Taken in a throwaway demo space (`acme-api`, `acme-web`, `dotfiles`), with the agents list
