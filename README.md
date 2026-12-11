@@ -6,7 +6,8 @@ files (shipped mods and layouts, window state, caches) stay out.
 
 ## Video
 
-[![Watch the one-minute tour](docs/setup-poster.png)](docs/setup.mp4)
+[![Watch the one-minute tour](docs/setup-poster.png)]([docs/setup.mp4](https://github.com/user-attachments/assets/3a714aa3-d824-4f39-a362-b377daa1128b
+))
 https://github.com/user-attachments/assets/3a714aa3-d824-4f39-a362-b377daa1128b
 Recorded in the same demo spaces. It also shows two mods of mine that live in their own repos:
 herdr-db, a database browser and editor (`cmd+shift+b`), and lola, a git graph (`cmd+alt+g`).
