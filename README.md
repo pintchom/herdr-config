@@ -6,12 +6,14 @@ files (shipped mods and layouts, window state, caches) stay out.
 
 ## Screenshots
 
-Taken in a throwaway demo space (`acme-api`, `acme-web`, `dotfiles`).
+Taken in a throwaway demo space (`acme-api`, `acme-web`, `dotfiles`), with the agents list
+hidden and public `cli/cli` PRs in the PR panel.
 
 ### The window, dark (Monokai Pro Ristretto)
 
 Sidebar with nested folders (`clients` > `acme`, `personal`); each space shows its agent.
 A terminal and a pi chat side by side; the focused pane gets a faint grey outline.
+The PR panel on the right (`cmd+shift+g`).
 
 ![Window in dark mode](docs/screenshots/window-dark.png)
 
@@ -43,6 +45,14 @@ herdr-chat's launcher: pi, Claude Code, or a plain terminal, in a new tab.
 `cmd+shift+i` opens a pi chat as a split instead.
 
 ![New chat launcher](docs/screenshots/new-chat.png)
+
+### PR tracker (`cmd+shift+g`)
+
+The PRs linked in this space folder: PR folders on top, then by status. Each row has a
+status circle (purple merged, grey draft, else its CI color) and CI progress as done/total
+(orange running, green passed, red failed).
+
+![PR tracker](docs/screenshots/pr-tracker.png)
 
 Not pictured: a folder's right-click menu (new folder inside, move into, move to top level).
 
