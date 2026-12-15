@@ -84,6 +84,7 @@ Not pictured: a folder's right-click menu (new folder inside, move into, move to
   - `cmd+=` / `cmd+-` / `cmd+0` change the terminal font size (8 to 32); app zoom moved to `cmd+alt+=` / `cmd+alt+-` / `cmd+alt+0`
   - `alt+q` opens quick actions, `cmd+i` opens a new chat
   - `cmd+shift+t` makes a folder inside the current one (in `main-folders`)
+  - `cmd+shift+alt+n` opens NOAT notes in a split to the right ([herdr-noat](https://github.com/pintchom/noat/tree/main/herdr), installed from the noat repo with `./herdr/install.sh`)
 - `mods/`:
   - `space-folders`: [jankeesvw/herdr-space-folders](https://github.com/jankeesvw/herdr-space-folders), forked to add nested folders and show each agent's folder under its name
   - `quick-actions`: from [stefanoginella/herdr-powertools](https://github.com/stefanoginella/herdr-powertools)
