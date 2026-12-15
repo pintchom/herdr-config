@@ -89,7 +89,8 @@ export default class PrTracker extends View {
     if (!checking()) cx.spawn(async (cx) => this.reload(cx));
   }
 
-  // Rereads the shown scope's list and fetches its new PRs (all its open ones on `refresh`).
+  // Rereads the shown scope's list and fetches its new PRs (and its ready ones on `refresh`).
+  // Drafts, merged and closed PRs are fetched once; opening one refreshes it.
   async reload(cx, refresh = false) {
     const scope = this.scope;
     if (!scope) return;
@@ -106,7 +107,7 @@ export default class PrTracker extends View {
     cx.notify();
     const due = this.tracked.filter((p) => {
       const data = this.prs[p.key]?.data;
-      return !data || (refresh && !FINAL.has(data.group));
+      return !data || (refresh && data.group === "ready");
     });
     await this.fetch(due, cx);
   }
@@ -349,7 +350,7 @@ export default class PrTracker extends View {
     ];
     const error = this.error ?? this.storeError;
 
-    return v_flex().id("pr-root").size_full().min_h(0).bg(t.chrome).text_color(t.foreground)
+    return v_flex().id("pr-root").size_full().min_h(0).text_color(t.foreground)
       // A drag ends where the button comes up: in the panel it drops, outside it's cancelled.
       .on_mouse_up("left", (_e, cx) => this.drop(cx))
       .on_window_mouse_move((e, cx) => { if (e.pressed_button !== "left") this.cancelDrag(cx); })

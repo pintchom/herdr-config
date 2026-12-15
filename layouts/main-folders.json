@@ -34,7 +34,11 @@
             "background": "chrome",
             "corners": null,
             "gap": 4,
-            "divider": null
+            "divider": {
+              "width": 1,
+              "color": "#00000000",
+              "hover": "accent"
+            }
           },
           "main": {
             "background": "chrome",
@@ -76,7 +80,11 @@
             "background": "chrome",
             "corners": null,
             "gap": 8,
-            "divider": null
+            "divider": {
+              "width": 1,
+              "color": "#00000000",
+              "hover": "accent"
+            }
           },
           "main": {
             "background": "chrome",
@@ -118,7 +126,11 @@
             "background": "chrome",
             "corners": null,
             "gap": 12,
-            "divider": null
+            "divider": {
+              "width": 1,
+              "color": "#00000000",
+              "hover": "accent"
+            }
           },
           "main": {
             "background": "chrome",
@@ -461,13 +473,64 @@
     },
     {
       "id": "pr-panel",
-      "type": "block",
-      "content": {
-        "mod": "pr-tracker"
-      },
+      "type": "column",
       "size": {
         "px": 300
-      }
+      },
+      "resizable": false,
+      "children": [
+        {
+          "id": "pr-top",
+          "type": "row",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "children": []
+        },
+        {
+          "id": "pr-body",
+          "type": "row",
+          "resizable": false,
+          "children": [
+            {
+              "id": "pr-card",
+              "type": "column",
+              "background": "chrome",
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "radius": 11,
+              "children": [
+                {
+                  "id": "pr-tracker",
+                  "type": "block",
+                  "content": {
+                    "mod": "pr-tracker"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "pr-right-margin",
+              "type": "row",
+              "size": {
+                "px": 8
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "pr-bottom",
+          "type": "row",
+          "size": {
+            "px": 8
+          },
+          "children": []
+        }
+      ]
     }
   ],
   "background": "chrome",
@@ -494,5 +557,10 @@
     16
   ],
   "preview": "mods/sheet-tabs/preview.svg",
-  "terminal_menu": "chat-menu"
+  "terminal_menu": "chat-menu",
+  "divider": {
+    "width": 1,
+    "color": "#00000000",
+    "hover": "accent"
+  }
 }

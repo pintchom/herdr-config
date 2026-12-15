@@ -9,9 +9,9 @@ set -eu
 curl -fsSL https://raw.githubusercontent.com/ChmaraX/herdr-chat/main/install.sh |
   sh -s -- --version 0.7.0 --no-subagents
 
-# Our fix for herdr-chat's timeline jumping while you scroll up.
+# Our changes to herdr-chat's mods: the timeline scroll fix, the context circle's compact button.
 cd "$(dirname "$0")"
-patch -p0 --forward < forks/herdr-chat/timeline-scroll.patch || true
+for p in forks/herdr-chat/*.patch; do patch -p0 --forward < "$p" || true; done
 
 # Optional: lets space-folders turn a site's favicon.ico into a folder icon.
 command -v magick >/dev/null 2>&1 || echo "optional: brew install imagemagick"

@@ -53,7 +53,7 @@ export function renderDetail(t, { pr, state, comments, back }) {
   else if (comments?.loading || !comments) commentBody = [note("Loading\u2026")];
   else commentBody = [note("No comments.")];
 
-  return v_flex().size_full().min_h(0).bg(t.chrome).text_color(t.foreground)
+  return v_flex().size_full().min_h(0).text_color(t.foreground)
     .child(h_flex().px(10).pt(12).pb(6).gap(6).flex_none().items_center()
       .child(h_flex().id("pr-back").h(24).px(6).gap(4).rounded(6).items_center().cursor_pointer()
         .text_size(11.5).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))

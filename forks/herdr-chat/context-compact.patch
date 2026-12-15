@@ -1,0 +1,52 @@
+--- mods/chat/chrome.js.orig	2026-12-10 14:28:56
++++ mods/chat/chrome.js	2026-12-10 14:29:02
+@@ -86,9 +86,15 @@
+       u.contextTokens != null ? `${count(u.contextTokens)}${win ? ` / ${count(win)}` : ""} tokens` : null,
+       (caps?.cost === false ? null : u?.cost ?? null) != null ? `${money(u.cost)} this session` : null,
+     ].filter(Boolean).join(" · ");
+-    left.push(chipEl("chip-context", t, { tip }).when(tiny, (e) => e.px(6))
++    // A click opens the context popover: the numbers, and a button that compacts the session.
++    const chip = chipEl("chip-context", t, { tip: v.contextOpen ? null : `${tip} · click to compact`, active: Boolean(v.contextOpen) }).when(tiny, (e) => e.px(6))
++      .cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground))
+       .when(u.percent != null, (e) => e.child(ring(u.percent, t)).when(!small, (x) => x.child(div().text_size(11.5).child(`${Math.round(u.percent)}%`))))
+-      .when(cost != null, (e) => e.child(div().text_size(11.5).text_color(t.dim).child(money(cost)))));
++      .when(cost != null, (e) => e.child(div().text_size(11.5).text_color(t.dim).child(money(cost))));
++    left.push(Popover.new("context").anchor("bottom_left").open(Boolean(v.contextOpen))
++      .on_open_change((open, cx) => { v.contextOpen = open; cx.notify(); })
++      .trigger(chip)
++      .content(contextPopover(v, t, tip)));
+     drawn.push("context", ...(cost != null ? ["cost"] : []));
+   }
+   v.footerChips = drawn;
+@@ -131,6 +137,31 @@
+   return String(name).replace(/^(Claude|Anthropic|OpenAI|Google)\s+/i, "");
+ }
+ 
++// The context chip's popover: what the context holds, and compacting it. The host refuses to
++// compact while the agent works, so the button waits for it.
++function contextPopover(v, t, tip) {
++  const s = v.store.state;
++  const busy = v.store.working();
++  const close = (cx) => { v.contextOpen = false; cx.notify(); };
++  const row = (id, label, hint, onClick, enabled = true) => h_flex().id(id).min_h(30).px(8).py(4).gap(8).items_center().rounded(7)
++    .text_size(12.5).text_color(enabled ? t.foreground : t.dim)
++    .when(enabled, (e) => e.cursor_pointer().hover((st) => st.bg(t.hover)).on_click(onClick))
++    .child(div().flex_1().min_w(0).child(label))
++    .when(Boolean(hint), (e) => e.child(div().flex_none().text_size(11).text_color(t.dim).child(hint)));
++  return surface(t).w(300)
++    .child(div().px(8).pt(4).pb(2).text_size(11).text_color(t.dim).child("Context"))
++    .child(div().px(8).pb(6).text_size(12).text_color(t.muted).child(tip))
++    .child(row("ctx-compact", "Compact session", busy ? `wait until ${v.providerName()} is done` : null, (_e, cx) => {
++      close(cx);
++      v.fire("compact", {}, cx);
++    }, !busy))
++    .when(Boolean(s.capabilities?.compactInstructions), (e) => e.child(row("ctx-compact-with", "Compact with instructions…", "/compact", (_e, cx) => {
++      close(cx);
++      v.composer.set("/compact ");
++      v.composer.focus();
++    })));
++}
++
+ function statusesPopover(v, t) {
+   const all = v.store.state.statuses.filter((x) => spansText(x.spans).trim());
+   const hidden = new Set(v.hiddenStatuses().map((x) => x.key));
