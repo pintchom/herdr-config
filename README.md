@@ -90,9 +90,11 @@ Not pictured: a folder's right-click menu (new folder inside, move into, move to
   - `quick-actions`: from [stefanoginella/herdr-powertools](https://github.com/stefanoginella/herdr-powertools)
   - `tab-split`: [pastaghost/herdr-tab-split](https://github.com/pastaghost/herdr-tab-split), its engine and tile dialog
   - `pr-tracker`: GitHub PRs you link, in Ready / Draft / Merged / Closed dropdowns with CI progress (`done/total`: orange running, green passed, red failed). Folders on top (a PR shows in its folder and under its status; drag to reorder or to file). Click one for failing steps and latest comments; right-click to file, check out or untrack. `cmd+shift+g` toggles it. Uses `gh`. Each top-level space folder has its own list, picked by the space you're in: `data/pr-tracker/<space-folder id>/tracked.json` (`{"prs": [url, ...], "folders": [{"name", "prs": [url, ...]}]}`), so agents can add to it.
+  - `walkthrough`: the top pane of a `/walkthrough-tabs` review (the pi extension in `pi/agent/extensions/walkthrough.ts`). It shows one tab's explanation, with ```diff blocks drawn as diffs. The chat under it is herdr-chat on a fork of the session that ran the command; `/walkthrough-sync` brings what you said there back into that session.
   - `split-sheet-tabs`, `split-sheet-pane`, `split-menu`: clones of Herdr's `sheet-tabs`, `sheet-pane` and `menu` with tab-split's changes added. tab-split ships older copies of these. `split-sheet-tabs` also runs the `cmd+shift+arrow` and `cmd+shift+i` splits (`chat.js` handles herdr-chat's chats) and pane collapsing (`collapse.js`; `split-sheet-pane` draws the pull tab).
 - `forks/space-folders/`: the upstream mod we forked (`upstream/`, commit in `UPSTREAM_COMMIT`) and our changes (`nested-folders.patch`). To take a new upstream version, apply the patch to it.
 - `forks/herdr-chat/`: our changes to herdr-chat's mods. `timeline-scroll.patch` stops the timeline jumping while you scroll up; `context-compact.patch` makes the context circle open a popover with a Compact session button. `bootstrap.sh` applies them after installing herdr-chat; reapply them after a herdr-chat update with `for p in forks/herdr-chat/*.patch; do patch -p0 < "$p"; done`.
+- `pi/`: my pi setup, linked into place by `bootstrap.sh`, so editing either path edits the repo. `pi/agent/` goes into `~/.pi/agent` (AGENTS.md, APPEND_SYSTEM.md, the pstack notes, settings.json, extensions, prompts, agents, skills). `pi/skills/` goes into `~/.agents/skills` (my own skills: soul, walkthrough), and `pi/skill-lock.json` is `~/.agents/.skill-lock.json`, which lists the other skills there and where they came from. Logins, `mcp.json` (it holds passwords and tokens), sessions and pi's install stay out of the repo.
 
 ## New machine
 
@@ -107,8 +109,9 @@ Not pictured: a folder's right-click menu (new folder inside, move into, move to
    git checkout -f -B main origin/main
    ```
 
-3. Run `./bootstrap.sh` with Herdr open. It installs herdr-chat and applies our patches to it.
+3. Run `./bootstrap.sh` with Herdr open. It installs herdr-chat and applies our patches to it, links `pi/` into `~/.pi/agent` and `~/.agents` (files already there move to `<name>.bak`), and clones pstack.
 4. Restart Herdr. Press `cmd+shift+l` if the `main-folders` layout isn't showing.
+5. For pi: log in (`pi auth`), recreate `~/.pi/agent/mcp.json`, and reinstall the skills listed in `pi/skill-lock.json`.
 
 Space folders keeps its folders in `~/.config/herdr-space-folders.json`, outside this
 repo, because it stores them by space ids that only mean something on one machine.

@@ -1,0 +1,29 @@
+{
+  "lastChangelogVersion": "1.8.0",
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "high",
+  "packages": [
+    "npm:@diegopetrucci/pi-fast",
+    "npm:pi-powerline-footer",
+    "npm:@maheidem/pi-slack",
+    "npm:pi-agent-state"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@diegopetrucci/pi-fast\",\"scope\":\"user\"}": "0.1.16",
+    "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
+    "{\"source\":\"npm:@andrewjacop/pi-herdr\",\"scope\":\"user\"}": "0.6.0"
+  },
+  "tuiMode": "regular",
+  "fullscreenWheelScrollLines": 2,
+  "theme": "system",
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "httpIdleTimeoutMs": 60000,
+  "skills": [
+    "~/.pi/agent/cursor-plugins/pstack/skills",
+    "-~/.pi/agent/cursor-plugins/pstack/skills/tdd",
+    "-~/.pi/agent/cursor-plugins/pstack/skills/teach"
+  ]
+}

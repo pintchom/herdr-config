@@ -11,6 +11,8 @@
 !/AGENTS.local.md
 !/forks/
 !/docs/
+# pi config, linked into ~/.pi/agent and ~/.agents by bootstrap.sh. Secrets live outside it.
+!/pi/
 
 # Layouts and themes: only ours. Herdr replaces its shipped ones on every start.
 !/layouts/
