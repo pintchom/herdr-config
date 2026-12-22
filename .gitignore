@@ -31,6 +31,7 @@
 !/mods/split-sheet-pane/
 !/mods/split-menu/
 !/mods/pr-tracker/
+!/mods/walkthrough/
 
 # Written by Herdr and `herdr-app check`.
 *.d.ts
